@@ -1,0 +1,215 @@
+---
+/** כותרת עליונה — סרגל אמון עליון + כותרת דביקה עם ניווט נגיש */
+import { site, telHref, whatsappHref } from '../config/site';
+import { batteryTypes } from '../data/batteryTypes';
+import { brands } from '../data/brands';
+import { vehicles } from '../data/vehicles';
+import Icon from './Icon.astro';
+
+const navLinks = [
+  { href: '/services', label: 'שירותים' },
+  { href: '/about', label: 'אודות' },
+  { href: '/blog', label: 'מדריכים' },
+  { href: '/faq', label: 'שאלות נפוצות' },
+  { href: '/contact', label: 'צור קשר' },
+];
+---
+<!-- סרגל אמון עליון -->
+<div class="hidden bg-brand-950 text-brand-100 md:block">
+  <div class="container-site flex h-10 items-center justify-between text-xs font-medium">
+    <div class="flex items-center gap-5">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="star" class="w-3.5 h-3.5 text-accent-400" />
+        {site.trust.rating} מתוך 5 · {site.trust.reviewsCount}+ ביקורות
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="clock" class="w-3.5 h-3.5 text-accent-400" />
+        זמינות 24 שעות · הגעה תוך {site.trust.responseMinutes} דק׳
+      </span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="mapPin" class="w-3.5 h-3.5 text-accent-400" />
+        שירות עד הבית בכל אזור המרכז והשרון
+      </span>
+      <a href={`mailto:${site.email}`} class="hover:text-white">{site.email}</a>
+    </div>
+  </div>
+</div>
+
+<header
+  id="site-header"
+  class="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-md transition-shadow"
+  style="height:var(--header-h)"
+>
+  <div class="container-site flex h-full items-center justify-between gap-4">
+    <!-- לוגו -->
+    <a href="/" class="flex items-center gap-2.5 font-display text-lg font-extrabold text-brand-900">
+      <img
+        src="/images/logo-mark.png"
+        alt={`${site.name} — לוגו`}
+        width="40"
+        height="40"
+        class="h-10 w-10 rounded-xl shadow-sm ring-1 ring-brand-100"
+      />
+      <span class="leading-tight">
+        {site.name}
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-accent-600">מצבר עד הבית · 24/7</span>
+      </span>
+    </a>
+
+    <!-- ניווט דסקטופ -->
+    <nav class="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="ניווט ראשי">
+      <a href="/" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900">בית</a>
+
+      <!-- תפריט מצברים -->
+      <div class="dropdown group relative">
+        <button
+          type="button"
+          class="dropdown-toggle flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          מצברים
+          <Icon name="chevron" class="w-4 h-4 rotate-90 transition-transform group-hover:-rotate-90 group-focus-within:-rotate-90" />
+        </button>
+        <div class="dropdown-panel invisible absolute right-0 top-full w-[640px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-data-[open=true]:visible group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100">
+          <div class="grid grid-cols-2 gap-6 rounded-2xl border border-slate-100 bg-white p-6 shadow-card-hover">
+            <div>
+              <p class="mb-3 text-xs font-bold uppercase tracking-wider text-accent-600">לפי סוג</p>
+              <ul class="space-y-1">
+                {batteryTypes.map((t) => (
+                  <li><a href={`/battery-type/${t.slug}`} class="block rounded-lg px-2 py-1.5 text-sm text-ink-soft hover:bg-brand-50 hover:text-brand-900">{t.shortName}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p class="mb-3 text-xs font-bold uppercase tracking-wider text-accent-600">לפי מותג</p>
+              <ul class="grid grid-cols-2 gap-x-2 gap-y-1">
+                {brands.map((b) => (
+                  <li><a href={`/brand/${b.slug}`} class="block rounded-lg px-2 py-1.5 text-sm text-ink-soft hover:bg-brand-50 hover:text-brand-900">{b.nameHe}</a></li>
+                ))}
+              </ul>
+              <a href="/products" class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:text-brand-900">
+                כל הקטגוריות <Icon name="arrowLeft" class="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- תפריט רכבים -->
+      <div class="dropdown group relative">
+        <button
+          type="button"
+          class="dropdown-toggle flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          לפי דגם רכב
+          <Icon name="chevron" class="w-4 h-4 rotate-90 transition-transform group-hover:-rotate-90 group-focus-within:-rotate-90" />
+        </button>
+        <div class="dropdown-panel invisible absolute right-0 top-full w-[520px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-data-[open=true]:visible group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100">
+          <div class="rounded-2xl border border-slate-100 bg-white p-6 shadow-card-hover">
+            <ul class="grid grid-cols-3 gap-x-2 gap-y-1">
+              {vehicles.slice(0, 18).map((v) => (
+                <li><a href={`/vehicle/${v.slug}`} class="block rounded-lg px-2 py-1.5 text-sm text-ink-soft hover:bg-brand-50 hover:text-brand-900">{v.nameHe}</a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {navLinks.map((l) => (
+        <a href={l.href} class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900">{l.label}</a>
+      ))}
+    </nav>
+
+    <!-- כפתורי פעולה -->
+    <div class="flex items-center gap-2">
+      <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp hidden px-3 py-2.5 text-sm sm:inline-flex" aria-label="שלח וואטסאפ">
+        <Icon name="whatsapp" class="w-5 h-5" />
+        <span class="hidden md:inline">וואטסאפ</span>
+      </a>
+      <a href={telHref()} class="btn-primary whitespace-nowrap px-3 py-2.5 text-sm md:px-4">
+        <Icon name="phone" class="w-5 h-5" />
+        <span class="hidden sm:inline">{site.phone.primaryDisplay}</span>
+        <span class="sm:hidden">חייגו</span>
+      </a>
+
+      <!-- כפתור תפריט מובייל -->
+      <button id="mobile-menu-btn" class="grid h-11 w-11 place-items-center rounded-lg text-brand-900 hover:bg-brand-50 lg:hidden" aria-label="פתח תפריט" aria-controls="mobile-menu" aria-expanded="false">
+        <Icon name="menu" class="menu-open-icon w-6 h-6" />
+        <Icon name="close" class="menu-close-icon hidden w-6 h-6" />
+      </button>
+    </div>
+  </div>
+
+  <!-- תפריט מובייל -->
+  <div id="mobile-menu" class="hidden max-h-[calc(100vh-var(--header-h))] overflow-y-auto border-t border-slate-100 bg-white lg:hidden">
+    <nav class="container-site flex flex-col py-3" aria-label="ניווט מובייל">
+      <a href="/" class="rounded-lg px-3 py-2.5 font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900">בית</a>
+      <a href="/products" class="rounded-lg px-3 py-2.5 font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900">כל המצברים</a>
+      {navLinks.map((l) => (
+        <a href={l.href} class="rounded-lg px-3 py-2.5 font-semibold text-ink-soft hover:bg-brand-50 hover:text-brand-900">{l.label}</a>
+      ))}
+      <div class="mt-3 grid grid-cols-2 gap-2 px-1">
+        <a href={telHref()} class="btn-primary w-full text-sm"><Icon name="phone" class="w-4 h-4" />חייגו</a>
+        <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp w-full text-sm"><Icon name="whatsapp" class="w-4 h-4" />וואטסאפ</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // תפריט מובייל
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const openIcon = btn?.querySelector('.menu-open-icon');
+  const closeIcon = btn?.querySelector('.menu-close-icon');
+
+  const setMenu = (open: boolean) => {
+    if (!menu || !btn) return;
+    menu.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'סגור תפריט' : 'פתח תפריט');
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+  };
+
+  btn?.addEventListener('click', () => setMenu(menu?.classList.contains('hidden') ?? true));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  // תפריטי דסקטופ נגישים — פתיחה בקליק + סגירה ב-Escape / קליק מחוץ
+  const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('.dropdown'));
+  const closeAll = () => dropdowns.forEach((d) => {
+    d.removeAttribute('data-open');
+    d.querySelector('.dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+  });
+
+  dropdowns.forEach((d) => {
+    const toggle = d.querySelector<HTMLButtonElement>('.dropdown-toggle');
+    toggle?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isOpen = d.getAttribute('data-open') === 'true';
+      closeAll();
+      if (!isOpen) {
+        d.setAttribute('data-open', 'true');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeAll(); setMenu(false); }
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.dropdown')) closeAll();
+  });
+
+  // צל עדין בעת גלילה
+  const header = document.getElementById('site-header');
+  const onScroll = () => header?.classList.toggle('shadow-card', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

@@ -1,0 +1,103 @@
+---
+/** פוטר — CTA עליון, ניווט, אזורי שירות, פרטי קשר */
+import { site, telHref, whatsappHref } from '../config/site';
+import { batteryTypes } from '../data/batteryTypes';
+import { cities } from '../data/cities';
+import Icon from './Icon.astro';
+
+const year = 2026;
+const topCities = cities.slice(0, 12);
+---
+<footer class="surface-dark mt-20 text-slate-300">
+  <!-- תבנית רקע עדינה -->
+  <div class="pointer-events-none absolute inset-0 bg-grid-navy [background-size:56px_56px] opacity-40"></div>
+  <div class="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-accent-500/10 blur-3xl"></div>
+
+  <!-- רצועת CTA -->
+  <div class="relative border-b border-white/10">
+    <div class="container-site flex flex-col items-center justify-between gap-5 py-10 text-center md:flex-row md:text-right">
+      <div>
+        <h2 class="font-display text-2xl font-extrabold text-white sm:text-3xl">צריכים מצבר עכשיו? אנחנו כבר בדרך</h2>
+        <p class="mt-2 text-slate-300">טכנאי מקצועי מגיע אליכם עם המצבר המתאים — התקשרו או שלחו וואטסאפ.</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap justify-center gap-3">
+        <a href={telHref()} class="btn-primary btn-lg"><Icon name="phone" class="w-5 h-5" />חייגו {site.phone.primaryDisplay}</a>
+        <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp btn-lg"><Icon name="whatsapp" class="w-5 h-5" />וואטסאפ</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-site relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <!-- מותג -->
+    <div>
+      <div class="mb-4 flex items-center gap-2.5 font-display text-xl font-extrabold text-white">
+        <img src="/images/logo-mark.png" alt={`${site.name} — לוגו`} width="40" height="40" class="h-10 w-10 rounded-xl" />
+        {site.name}
+      </div>
+      <p class="text-sm leading-relaxed text-slate-400">{site.tagline}. שירות מקצועי, מהיר והוגן עם אחריות מלאה.</p>
+      <div class="mt-5 flex flex-wrap gap-2 text-xs">
+        <span class="chip-light"><Icon name="shield" class="w-3.5 h-3.5 text-accent-400" />אחריות כפולה</span>
+        <span class="chip-light"><Icon name="clock" class="w-3.5 h-3.5 text-accent-400" />24 שעות</span>
+      </div>
+    </div>
+
+    <!-- ניווט -->
+    <div>
+      <h2 class="mb-4 font-display text-base font-bold text-white">ניווט מהיר</h2>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/services" class="text-slate-400 hover:text-white">שירותים</a></li>
+        <li><a href="/products" class="text-slate-400 hover:text-white">כל המצברים</a></li>
+        <li><a href="/about" class="text-slate-400 hover:text-white">אודות</a></li>
+        <li><a href="/blog" class="text-slate-400 hover:text-white">מדריכים וטיפים</a></li>
+        <li><a href="/faq" class="text-slate-400 hover:text-white">שאלות נפוצות</a></li>
+        <li><a href="/contact" class="text-slate-400 hover:text-white">צור קשר</a></li>
+      </ul>
+    </div>
+
+    <!-- סוגי מצברים -->
+    <div>
+      <h2 class="mb-4 font-display text-base font-bold text-white">סוגי מצברים</h2>
+      <ul class="space-y-2.5 text-sm">
+        {batteryTypes.map((t) => (
+          <li><a href={`/battery-type/${t.slug}`} class="text-slate-400 hover:text-white">{t.shortName}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- קשר ושעות -->
+    <div>
+      <h2 class="mb-4 font-display text-base font-bold text-white">פרטים ושעות</h2>
+      <ul class="space-y-3 text-sm">
+        <li class="flex items-center gap-2"><Icon name="phone" class="w-4 h-4 text-accent-400" /><a href={telHref()} class="text-slate-300 hover:text-white">{site.phone.primaryDisplay}</a></li>
+        <li class="flex items-center gap-2"><Icon name="mail" class="w-4 h-4 text-accent-400" /><a href={`mailto:${site.email}`} class="text-slate-300 hover:text-white">{site.email}</a></li>
+        {site.branches.map((b) => (
+          <li class="flex items-start gap-2"><Icon name="mapPin" class="mt-0.5 w-4 h-4 text-accent-400" /><span>{b.street}, {b.city}</span></li>
+        ))}
+        <li class="pt-2 space-y-1">
+          {site.hours.map((h) => (
+            <div class="flex justify-between gap-4"><span class="text-slate-500">{h.label}</span><span class="text-slate-300">{h.value}</span></div>
+          ))}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- אזורי שירות (SEO מקומי) -->
+  <div class="relative border-t border-white/10">
+    <div class="container-site py-6">
+      <p class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">אזורי שירות</p>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-400">
+        {topCities.map((c) => (
+          <a href={`/areas/${c.slug}`} class="hover:text-white">החלפת מצבר ב{c.name}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="relative border-t border-white/10">
+    <div class="container-site flex flex-col items-center justify-between gap-2 py-5 text-xs text-slate-500 sm:flex-row">
+      <p>© {year} {site.name}. כל הזכויות שמורות.</p>
+      <p>החלפת מצבר עד הבית · שירות מצברים 24 שעות</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,96 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { breadcrumbSchema, localBusinessSchema } from '../lib/schema';
+
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'אודות', url: '/about' },
+];
+const jsonLd = [localBusinessSchema(), breadcrumbSchema(crumbs)];
+
+const values = [
+  { icon: 'shield', title: 'אמינות ואחריות', text: 'אחריות יצרן והתקנה על כל מצבר, ותעודה בכל עבודה. אנחנו עומדים מאחורי השירות.' },
+  { icon: 'check', title: 'יושרה והגינות', text: 'אם זו לא תקלת מצבר — לא נמכור לכם מצבר. אבחון כן ושקוף תמיד.' },
+  { icon: 'clock', title: 'מהירות וזמינות', text: 'מבינים שזמן זה כסף. מגיעים מהר, מתקינים במקום, ומחזירים אתכם לכביש.' },
+  { icon: 'wrench', title: 'מקצועיות', text: 'טכנאים מנוסים ומורשים לכל סוגי הרכב, כולל קידוד מצבר במערכות Start-Stop.' },
+];
+const stats = [
+  { n: `${site.trust.yearsInBusiness}+`, l: 'שנות ניסיון' },
+  { n: `${site.trust.customers.toLocaleString('en-US')}+`, l: 'לקוחות מרוצים' },
+  { n: `${site.trust.responseMinutes} דק'`, l: 'זמן הגעה ממוצע' },
+  { n: '24/7', l: 'זמינות שירות' },
+];
+---
+<PageLayout
+  title="אודות | שירות מצברים מקצועי ואמין"
+  description={`${site.name} — ${site.trust.yearsInBusiness}+ שנות ניסיון בהחלפת מצברים עד הבית. אלפי לקוחות מרוצים, טכנאים מורשים, מצברים מקוריים ואחריות מלאה. טיפול נכון והוגן לרכב שלכם.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="קצת עלינו"
+    title="מומחי המצברים שמגיעים אליכם"
+    subtitle={`כבר למעלה מ-${site.trust.yearsInBusiness} שנים אנחנו מספקים שירות החלפת מצברים עד הבית, עם דגש על מקצועיות, מהירות ויושרה.`}
+  />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-6">
+    <div class="container-site grid gap-12 lg:grid-cols-2 lg:items-center">
+      <div class="prose-he">
+        <h2>הסיפור שלנו</h2>
+        <p>
+          התחלנו מתוך הבנה פשוטה: כשמצבר הרכב מת, הדבר האחרון שאתם צריכים זה גרירה למוסך והמתנה ארוכה.
+          לכן בנינו שירות שמגיע <strong>אליכם</strong> — לבית, לעבודה או לצד הכביש — עם המצבר המתאים בדיוק לרכב שלכם,
+          והתקנה מקצועית במקום תוך דקות.
+        </p>
+        <p>
+          לאורך השנים צברנו ניסיון עם כל סוגי הרכב והמצברים — רגיל, EFB, AGM, פריקה עמוקה וליתיום — ובנינו מוניטין
+          על בסיס שני עקרונות: <strong>שירות מהיר</strong> ו<strong>יחס הוגן</strong>. אנחנו לא מאמינים במכירת מצבר
+          מיותר; אם הבעיה היא לא המצבר, נגיד לכם את האמת ונכוון אתכם לפתרון הנכון.
+        </p>
+        <h3>למי אנחנו נותנים שירות?</h3>
+        <p>
+          ללקוחות פרטיים, לעסקים, למוסכים, לחברות ולגופים ציבוריים — כולל שירות שטח לצי רכב. מצברים לרכב פרטי,
+          מסחרי, משאית, אופנוע, קרוואן וסירה.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        {stats.map((s) => (
+          <div class="card text-center">
+            <div class="font-display text-3xl font-extrabold text-brand-700">{s.n}</div>
+            <div class="mt-1 text-sm text-ink-muted">{s.l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-slate-50">
+    <div class="container-site">
+      <div class="mb-10 text-center">
+        <span class="eyebrow">הערכים שלנו</span>
+        <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">מה מנחה אותנו</h2>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v) => (
+          <div class="card">
+            <span class="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-accent-500 text-white">
+              <Icon name={v.icon} class="w-6 h-6" />
+            </span>
+            <h3 class="mb-2 text-lg font-bold">{v.title}</h3>
+            <p class="text-sm leading-relaxed text-ink-muted">{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Testimonials />
+  <CtaBanner />
+</PageLayout>

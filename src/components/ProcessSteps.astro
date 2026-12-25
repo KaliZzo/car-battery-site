@@ -1,0 +1,31 @@
+---
+/** שלבי התהליך — איך זה עובד */
+import { processSteps } from '../data/services';
+import SectionHeading from './SectionHeading.astro';
+---
+<section class="section">
+  <div class="container-site">
+    <div class="mb-14">
+      <SectionHeading
+        eyebrow="פשוט ומהיר"
+        title="איך זה עובד?"
+        subtitle="ארבעה צעדים פשוטים ואתם חוזרים לכביש"
+      />
+    </div>
+
+    <div class="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- קו מחבר בדסקטופ -->
+      <div class="pointer-events-none absolute inset-x-0 top-8 hidden h-px bg-gradient-to-l from-transparent via-brand-200 to-transparent lg:block"></div>
+
+      {processSteps.map((s) => (
+        <div class="relative text-center">
+          <div class="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-bl from-accent-400 to-accent-600 font-display text-2xl font-extrabold text-white shadow-cta ring-4 ring-white">
+            {s.step}
+          </div>
+          <h3 class="mt-5 text-lg font-bold">{s.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">{s.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

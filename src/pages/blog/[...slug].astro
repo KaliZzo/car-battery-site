@@ -1,0 +1,30 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => {
+    const related = posts
+      .filter((p) => p.slug !== post.slug)
+      .filter((p) => p.data.category === post.data.category || p.data.tags.some((t) => post.data.tags.includes(t)))
+      .slice(0, 3);
+    const fallback = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+    return {
+      params: { slug: post.slug },
+      props: { post, related: related.length ? related : fallback },
+    };
+  });
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  related: CollectionEntry<'blog'>[];
+}
+const { post, related } = Astro.props;
+const { Content } = await post.render();
+---
+<BlogLayout post={post} related={related}>
+  <Content />
+</BlogLayout>

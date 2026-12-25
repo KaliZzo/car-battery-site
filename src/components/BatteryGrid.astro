@@ -1,0 +1,46 @@
+---
+/** רשת כרטיסי מצברים עם תמונה — ללא מחיר וללא סל. כל כרטיס מקשר לעמוד /battery/[slug] */
+import Icon from './Icon.astro';
+import { batteryName, batteryShortText, type CatalogItem } from '../data/catalog';
+
+interface Props {
+  items: CatalogItem[];
+  /** מוסיף data-group לכל כרטיס, לסינון בעמוד הקטלוג */
+  filterable?: boolean;
+}
+const { items, filterable = false } = Astro.props;
+---
+<ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" role="list">
+  {items.map((b) => {
+    const name = batteryName(b);
+    return (
+      <li data-group={filterable ? b.group : undefined} class="battery-card">
+        <a href={`/battery/${b.slug}`} class="card card-hover group flex h-full flex-col p-3 sm:p-4">
+          <div class="mb-3 grid aspect-square place-items-center overflow-hidden rounded-xl bg-slate-50">
+            <img
+              src={b.image}
+              alt={name}
+              loading="lazy"
+              decoding="async"
+              width="400"
+              height="400"
+              class="h-full w-full object-contain p-2 transition-transform duration-300 motion-safe:group-hover:scale-105"
+            />
+          </div>
+          <h3 class="text-sm font-bold leading-snug text-ink group-hover:text-brand-800 sm:text-base">{name}</h3>
+          <p class="mt-0.5 text-xs text-ink-muted">מק״ט {b.sku}</p>
+          <p class="mt-1 text-xs text-ink-muted sm:text-sm">{batteryShortText(b)}</p>
+          <div class="mt-auto flex items-center justify-between pt-3 text-xs">
+            <span class="inline-flex items-center gap-1 font-medium text-green-700">
+              <Icon name="shield" class="w-3.5 h-3.5" />
+              אחריות {b.warrantyMonths} ח׳
+            </span>
+            <span class="inline-flex items-center gap-0.5 font-bold text-brand-700">
+              פרטים <Icon name="arrowLeft" class="w-3.5 h-3.5" />
+            </span>
+          </div>
+        </a>
+      </li>
+    );
+  })}
+</ul>

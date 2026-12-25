@@ -1,0 +1,81 @@
+---
+/** פריסת מאמר בלוג — תוכן + סכמת Article/Breadcrumb + מאמרים קשורים + CTA */
+import PageLayout from './PageLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { articleSchema, breadcrumbSchema } from '../lib/schema';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  related: CollectionEntry<'blog'>[];
+}
+const { post, related } = Astro.props;
+const { data, slug } = post;
+const url = `/blog/${slug}`;
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'מדריכים', url: '/blog' },
+  { name: data.title, url },
+];
+const fmt = (d: Date) => d.toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
+const jsonLd = [
+  articleSchema({
+    title: data.title,
+    description: data.description,
+    url,
+    image: data.image,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+<PageLayout title={data.title} description={data.description} type="article" image={data.image} jsonLd={jsonLd}>
+  <Breadcrumbs items={crumbs} />
+
+  <article class="container-site max-w-3xl py-6">
+    <header class="mb-8">
+      <span class="eyebrow">{data.category}</span>
+      <h1 class="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{data.title}</h1>
+      <p class="mt-4 text-lg text-ink-muted">{data.description}</p>
+      <div class="mt-4 flex items-center gap-2 text-sm text-ink-muted">
+        <Icon name="clock" class="w-4 h-4" />
+        <time datetime={data.pubDate.toISOString()}>{fmt(data.updatedDate ?? data.pubDate)}</time>
+      </div>
+    </header>
+
+    <div class="prose-he prose-lg">
+      <slot />
+    </div>
+
+    {data.tags.length > 0 && (
+      <div class="mt-10 flex flex-wrap gap-2 border-t border-slate-100 pt-6">
+        {data.tags.map((t) => (
+          <span class="rounded-full bg-slate-100 px-3 py-1 text-sm text-ink-soft">{t}</span>
+        ))}
+      </div>
+    )}
+  </article>
+
+  {related.length > 0 && (
+    <section class="section bg-slate-50">
+      <div class="container-site max-w-5xl">
+        <h2 class="mb-6 text-2xl font-extrabold">מדריכים נוספים</h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((r) => (
+            <a href={`/blog/${r.slug}`} class="card group transition-shadow hover:shadow-lg">
+              <span class="eyebrow text-xs">{r.data.category}</span>
+              <h3 class="mt-1 font-bold leading-snug text-ink group-hover:text-brand-800">{r.data.title}</h3>
+              <p class="mt-2 line-clamp-2 text-sm text-ink-muted">{r.data.description}</p>
+              <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">קראו עוד<Icon name="arrowLeft" class="w-4 h-4" /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBanner />
+</PageLayout>

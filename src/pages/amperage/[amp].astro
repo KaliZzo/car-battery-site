@@ -1,0 +1,82 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import Icon from '../../components/Icon.astro';
+import { amperages } from '../../data/amperages';
+import { brands } from '../../data/brands';
+import { generalFaq } from '../../data/faq';
+import { breadcrumbSchema, productSchema, faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return amperages.map((a) => ({ params: { amp: String(a.amp) }, props: { amp: a } }));
+}
+
+const { amp } = Astro.props;
+const url = `/amperage/${amp.amp}`;
+const title = `מצבר ${amp.amp} אמפר`;
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'מצברים', url: '/products' },
+  { name: title, url },
+];
+const faqItems = [
+  { q: `לאילו רכבים מתאים מצבר ${amp.amp} אמפר?`, a: `מצבר ${amp.amp} אמפר/שעה מתאים בדרך כלל ל${amp.typicalCars}. עם זאת, ההתאמה המדויקת תלויה בדגם, בשנת הייצור ובמערכות החשמל ברכב — נשמח לבדוק עבורכם.` },
+  { q: `אפשר להתקין מצבר בקיבולת שונה מהמקורית?`, a: `מומלץ להישאר בטווח הקיבולת שהיצרן קבע. שדרוג קל בקיבולת אפשרי לעיתים, אך ירידה בקיבולת עלולה לפגוע בהתנעה ובאספקת החשמל. התייעצו איתנו לפני החלפה.` },
+  ...generalFaq.slice(0, 3),
+];
+const jsonLd = [
+  productSchema({ name: title, description: `מצבר ${amp.amp} אמפר לרכב — התקנה עד הבית`, url, priceFrom: 349 }),
+  breadcrumbSchema(crumbs),
+  faqSchema(faqItems),
+];
+const brandItems = brands.slice(0, 4).map((b) => ({ href: `/brand/${b.slug}`, title: b.nameHe, subtitle: `${b.name} · ${b.origin}`, priceFrom: b.priceFrom }));
+const otherAmps = amperages.filter((a) => a.amp !== amp.amp).map((a) => ({ href: `/amperage/${a.amp}`, title: `מצבר ${a.amp} אמפר`, subtitle: a.category }));
+---
+<PageLayout
+  title={`${title} | התקנה עד הבית עם אחריות`}
+  description={`מצבר ${amp.amp} אמפר לרכב — מתאים ל${amp.typicalCars}. החלפה והתקנה עד הבית מהמותגים המובילים, עם אחריות יצרן והתקנה. חייגו עכשיו.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader eyebrow={`קיבולת · ${amp.category}`} title={title} subtitle={`מתאים ל${amp.typicalCars}`} />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site prose-he max-w-3xl">
+      <p class="text-lg">
+        מצבר בקיבולת <strong>{amp.amp} אמפר/שעה</strong> הוא מהקיבולות הנפוצות בישראל, ומתאים בעיקר ל{amp.typicalCars}.
+        אנו מספקים ומתקינים מצבר {amp.amp} אמפר מהמותגים המובילים — בוש, ורטה, שנפ ועוד — <strong>עד הבית ובמקום</strong>,
+        עם בדיקת תקינות, התקנה מקצועית ואחריות מלאה.
+      </p>
+      <p>
+        חשוב להתאים לא רק את הקיבולת (אמפר), אלא גם את זרם ההתנעה הקר (CCA), הממדים הפיזיים, מיקום הקטבים והטכנולוגיה
+        (רגיל / EFB / AGM) — בדיוק למה שהרכב שלכם דורש. הטכנאי שלנו מוודא התאמה מלאה לפני ההתקנה.
+      </p>
+      <div class="not-prose my-6 flex flex-wrap gap-3">
+        <a href="/contact" class="btn-primary">קבלו הצעת מחיר</a>
+        <a href="/products" class="btn-outline">לכל הקטגוריות<Icon name="arrowLeft" class="w-4 h-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-slate-50 py-12">
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">מותגים מומלצים בקיבולת זו</h2>
+      <CategoryGrid items={brandItems} columns={4} />
+    </div>
+  </section>
+
+  <FaqAccordion items={faqItems} background={false} />
+
+  <section class="pb-16">
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">קיבולות נוספות</h2>
+      <CategoryGrid items={otherAmps} columns={4} />
+    </div>
+  </section>
+
+  <CtaBanner />
+</PageLayout>

@@ -1,0 +1,103 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+import { site, telHref, whatsappHref } from '../config/site';
+import { breadcrumbSchema, localBusinessSchema } from '../lib/schema';
+
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'צור קשר', url: '/contact' },
+];
+const jsonLd = [localBusinessSchema(), breadcrumbSchema(crumbs)];
+const branch = site.branches[0];
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(branch.mapsQuery)}&z=14&output=embed`;
+---
+<PageLayout
+  title="צור קשר | הזמנת מצבר ושירות 24 שעות"
+  description={`צריכים מצבר עכשיו? התקשרו ${site.phone.primaryDisplay} או שלחו וואטסאפ. שירות החלפת מצבר עד הבית, זמינות נרחבת, הגעה מהירה לכל אזור השירות.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="צור קשר"
+    title="כאן בשבילכם — בכל שעה"
+    subtitle="התקשרו, שלחו וואטסאפ או מלאו את הטופס ונחזור אליכם מיד עם הצעת מחיר."
+    showCta={false}
+  />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site grid gap-10 lg:grid-cols-2">
+      <!-- פרטי קשר -->
+      <div>
+        <h2 class="text-2xl font-bold">פרטי התקשרות</h2>
+        <div class="mt-6 space-y-4">
+          <a href={telHref(site.phone.primaryDial)} class="card flex items-center gap-4 hover:shadow-lg">
+            <span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-700 text-white"><Icon name="phone" class="w-6 h-6" /></span>
+            <div>
+              <div class="text-sm text-ink-muted">טלפון להזמנות</div>
+              <div class="text-lg font-bold text-ink">{site.phone.primaryDisplay}</div>
+            </div>
+          </a>
+          <a href={whatsappHref()} target="_blank" rel="noopener" class="card flex items-center gap-4 hover:shadow-lg">
+            <span class="grid h-12 w-12 place-items-center rounded-xl bg-[#25D366] text-white"><Icon name="whatsapp" class="w-6 h-6" /></span>
+            <div>
+              <div class="text-sm text-ink-muted">וואטסאפ</div>
+              <div class="text-lg font-bold text-ink">שליחת הודעה מהירה</div>
+            </div>
+          </a>
+          <a href={`mailto:${site.email}`} class="card flex items-center gap-4 hover:shadow-lg">
+            <span class="grid h-12 w-12 place-items-center rounded-xl bg-slate-700 text-white"><Icon name="mail" class="w-6 h-6" /></span>
+            <div>
+              <div class="text-sm text-ink-muted">אימייל</div>
+              <div class="text-lg font-bold text-ink">{site.email}</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- שעות + כתובת -->
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="card">
+            <h3 class="mb-3 flex items-center gap-2 font-bold"><Icon name="clock" class="w-5 h-5 text-brand-600" />שעות פעילות</h3>
+            <ul class="space-y-2 text-sm">
+              {site.hours.map((h) => (
+                <li class="flex justify-between gap-3"><span class="text-ink-muted">{h.label}</span><span class="font-semibold">{h.value}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="mb-3 flex items-center gap-2 font-bold"><Icon name="mapPin" class="w-5 h-5 text-brand-600" />כתובת</h3>
+            {site.branches.map((b) => (
+              <p class="text-sm text-ink-soft">{b.name}<br />{b.street}, {b.city}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- טופס -->
+      <div>
+        <h2 class="mb-6 text-2xl font-bold">השאירו פרטים</h2>
+        <LeadForm />
+      </div>
+    </div>
+  </section>
+
+  <!-- מפה -->
+  <section class="pb-16">
+    <div class="container-site">
+      <div class="overflow-hidden rounded-3xl shadow-card ring-1 ring-slate-100">
+        <iframe
+          title="מפת מיקום"
+          src={mapSrc}
+          width="100%"
+          height="380"
+          style="border:0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+</PageLayout>

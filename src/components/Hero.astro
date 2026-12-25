@@ -1,0 +1,101 @@
+---
+/** Hero ראשי — קולנועי עם תמונת שירות, סקירת אמון וסרגל נתונים */
+import { site, telHref, whatsappHref } from '../config/site';
+import { valueProps } from '../data/services';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+}
+const {
+  title = 'החלפת מצבר עד הבית — מהר, אמין ובמקום',
+  subtitle = `טכנאי מקצועי מגיע אליכם עם המצבר המתאים, מתקין במקום תוך דקות ונותן אחריות מלאה. שירות מצברים 24 שעות, החל מ-${site.startingServicePrice} ₪.`,
+} = Astro.props;
+
+const stats = [
+  { n: `${site.trust.yearsInBusiness}+`, l: 'שנות ניסיון' },
+  { n: `${site.trust.customers / 1000}K+`, l: 'לקוחות מרוצים' },
+  { n: `${site.trust.responseMinutes}'`, l: 'זמן הגעה ממוצע' },
+  { n: '24/7', l: 'זמינות מלאה' },
+];
+---
+<section class="surface-dark isolate">
+  <!-- תמונת רקע קולנועית -->
+  <img
+    src="/images/hero-service.jpg"
+    alt="טכנאי מקצועי מחליף מצבר לרכב בחניה ביתית בשעת בין הערביים"
+    width="1600"
+    height="1066"
+    fetchpriority="high"
+    decoding="async"
+    class="absolute inset-0 -z-10 h-full w-full object-cover object-left"
+  />
+  <!-- שכבות כהות לקריאוּת (הטקסט בצד ימין) -->
+  <div class="absolute inset-0 -z-10 bg-gradient-to-l from-brand-950 via-brand-950/80 to-brand-950/10"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/90 via-transparent to-brand-950/30"></div>
+
+  <div class="container-site relative">
+    <div class="max-w-2xl py-20 lg:py-28 motion-safe:animate-fade-up">
+      <span class="chip-light">
+        <Icon name="bolt" class="w-4 h-4 text-accent-400" />
+        זמינות 24 שעות · הגעה מהירה עד אליכם
+      </span>
+
+      <h1 class="mt-6 font-display text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
+        {title}
+      </h1>
+
+      <p class="mt-5 max-w-xl text-lg leading-relaxed text-brand-100">{subtitle}</p>
+
+      <!-- דירוג -->
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-brand-100">
+        <span class="flex items-center gap-1 text-accent-400">
+          {Array.from({ length: 5 }).map(() => <Icon name="star" class="w-4 h-4" />)}
+        </span>
+        <span class="font-semibold text-white">{site.trust.rating} / 5 בגוגל</span>
+        <span class="text-brand-200">מעל {site.trust.reviewsCount} ביקורות · «לא המצבר? לא משלמים»</span>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={telHref()} class="btn-primary btn-lg">
+          <Icon name="phone" class="w-5 h-5" />
+          חייגו עכשיו {site.phone.primaryDisplay}
+        </a>
+        <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-ghost-light btn-lg">
+          <Icon name="whatsapp" class="w-5 h-5" />
+          שלחו וואטסאפ
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- סרגל נתונים -->
+  <div class="relative border-t border-white/10 bg-brand-950/60 backdrop-blur">
+    <div class="container-site grid grid-cols-2 divide-x divide-x-reverse divide-white/10 py-6 sm:grid-cols-4">
+      {stats.map((s) => (
+        <div class="px-4 text-center">
+          <div class="font-display text-3xl font-extrabold text-accent-400">{s.n}</div>
+          <div class="mt-1 text-sm text-brand-200">{s.l}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- רצועת הצעות ערך -->
+<section class="border-b border-slate-100 bg-white">
+  <div class="container-site grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
+    {valueProps.map((v) => (
+      <div class="flex items-start gap-3">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+          <Icon name={v.icon} class="w-5 h-5" />
+        </span>
+        <div>
+          <div class="font-bold text-ink">{v.title}</div>
+          <div class="text-sm text-ink-muted">{v.text}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

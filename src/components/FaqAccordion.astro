@@ -1,0 +1,42 @@
+---
+/** אקורדיון שאלות נפוצות — שימוש ב-<details> נטיבי (נגיש, ללא JS) */
+import type { FaqItem } from '../data/batteryTypes';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+  subheading?: string;
+  background?: boolean;
+}
+const {
+  items,
+  heading = 'שאלות נפוצות',
+  subheading = 'כל מה שרציתם לדעת על החלפת מצבר',
+  background = true,
+} = Astro.props;
+---
+<section class={`section ${background ? 'bg-slate-50' : ''}`}>
+  <div class="container-site max-w-3xl">
+    {heading && (
+      <div class="mb-10">
+        <SectionHeading eyebrow="שאלות ותשובות" title={heading} subtitle={subheading} />
+      </div>
+    )}
+
+    <div class="space-y-3">
+      {items.map((it) => (
+        <details class="group rounded-2xl border border-slate-200 bg-white px-5 shadow-sm transition-colors open:border-brand-200 open:shadow-card [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl py-4 font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand-400 group-open:text-brand-800">
+            {it.q}
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition-colors group-open:bg-accent-500 group-open:text-white">
+              <Icon name="chevron" class="w-4 h-4 rotate-90 transition-transform group-open:-rotate-90" />
+            </span>
+          </summary>
+          <p class="pb-5 leading-relaxed text-ink-soft">{it.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,80 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Hero from '../components/Hero.astro';
+import ServicesGrid from '../components/ServicesGrid.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import Testimonials from '../components/Testimonials.astro';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { batteryTypes } from '../data/batteryTypes';
+import { brands } from '../data/brands';
+import { generalFaq } from '../data/faq';
+import { localBusinessSchema, websiteSchema, faqSchema } from '../lib/schema';
+
+const typeItems = batteryTypes.map((t) => ({
+  href: `/battery-type/${t.slug}`,
+  title: t.shortName,
+  subtitle: t.tagline,
+  priceFrom: t.priceFrom,
+  icon: 'battery',
+}));
+const brandItems = brands.map((b) => ({
+  href: `/brand/${b.slug}`,
+  title: b.nameHe,
+  subtitle: `${b.name} · ${b.origin}`,
+  priceFrom: b.priceFrom,
+}));
+
+const jsonLd = [localBusinessSchema(), websiteSchema(), faqSchema(generalFaq.slice(0, 6))];
+const description = `${site.name} — החלפת מצבר עד הבית ובמקום, 24 שעות. שירות מהיר, התקנה מקצועית, אחריות יצרן והתקנה ומחיר הוגן. כל סוגי המצברים לכל רכב. חייגו ${site.phone.primaryDisplay}.`;
+---
+<PageLayout title={`${site.name} | החלפת מצבר עד הבית 24 שעות`} description={description} jsonLd={jsonLd}>
+  <Hero />
+
+  <GoogleReviews />
+
+  <!-- מצברים לפי סוג -->
+  <section class="section">
+    <div class="container-site">
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          align="start"
+          eyebrow="המצברים שלנו"
+          title="מצברים לפי סוג"
+          subtitle="מצאו את הטכנולוגיה המתאימה בדיוק לרכב שלכם"
+        />
+        <a href="/products" class="btn-outline">לכל הקטגוריות<Icon name="arrowLeft" class="w-4 h-4" /></a>
+      </div>
+      <CategoryGrid items={typeItems} columns={4} />
+    </div>
+  </section>
+
+  <ServicesGrid />
+
+  <ProcessSteps />
+
+  <!-- מותגים מובילים -->
+  <section class="section bg-slate-50">
+    <div class="container-site">
+      <div class="mb-10">
+        <SectionHeading
+          eyebrow="מותגים מובילים"
+          title="רק מצברים של היצרנים הטובים בעולם"
+          subtitle="בוש, ורטה, שנפ, טרוג׳אן ועוד — מצברים מקוריים עם אחריות יצרן מלאה"
+        />
+      </div>
+      <CategoryGrid items={brandItems} columns={4} />
+    </div>
+  </section>
+
+  <Testimonials />
+
+  <FaqAccordion items={generalFaq} background={true} />
+
+  <CtaBanner />
+</PageLayout>

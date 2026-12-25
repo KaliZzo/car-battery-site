@@ -1,0 +1,58 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+import { breadcrumbSchema, serviceSchema } from '../lib/schema';
+
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'שירותים', url: '/services' },
+];
+const jsonLd = [
+  breadcrumbSchema(crumbs),
+  ...services.map((s) => serviceSchema(s.title, s.description, '/services')),
+];
+---
+<PageLayout
+  title="השירותים שלנו | החלפת מצבר, שירות חירום ובדיקת מצבר"
+  description="כל שירותי המצברים שלנו: החלפת מצבר עד הבית, שירות חירום והתנעת רכב 24 שעות, בדיקת מצבר ומערכת טעינה, שירות לעסקים וצי רכב. מקצועי, מהיר עם אחריות מלאה."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="השירותים שלנו"
+    title="פתרון מלא לכל מה שקשור למצבר הרכב"
+    subtitle="בכל מקום, בכל שעה — טכנאים מקצועיים, מצברים מהמותגים המובילים ואחריות כפולה."
+  />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site space-y-6">
+      {services.map((s, i) => (
+        <article id={s.slug} class="card grid gap-6 md:grid-cols-[auto,1fr] md:items-start">
+          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-700 text-white">
+            <Icon name={s.icon} class="w-7 h-7" />
+          </span>
+          <div>
+            <h2 class="text-2xl font-bold">{s.title}</h2>
+            <p class="mt-2 leading-relaxed text-ink-soft">{s.description}</p>
+            <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+              {s.points.map((p) => (
+                <li class="flex items-center gap-2 text-sm text-ink-soft">
+                  <Icon name="check" class="w-4 h-4 shrink-0 text-green-600" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <ProcessSteps />
+  <CtaBanner />
+</PageLayout>

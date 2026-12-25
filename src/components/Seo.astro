@@ -1,0 +1,54 @@
+---
+/** רכיב SEO מרכזי — meta, canonical, Open Graph, Twitter, JSON-LD */
+import { site } from '../config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** נתיב יחסי או כתובת מלאה לתמונת שיתוף */
+  image?: string;
+  /** סוג עמוד OG */
+  type?: 'website' | 'article';
+  /** למנוע אינדוקס (למשל 404) */
+  noindex?: boolean;
+  /** אובייקטים של JSON-LD להזרקה */
+  jsonLd?: Array<Record<string, any>>;
+}
+
+const {
+  title,
+  description = site.description,
+  image = '/images/og-default.jpg',
+  type = 'website',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const imageUrl = new URL(image, site.url).href;
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="he_IL" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<!-- JSON-LD -->
+{jsonLd.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

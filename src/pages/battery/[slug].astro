@@ -1,0 +1,146 @@
+---
+/** עמוד מצבר בודד — תמונה, הסבר, מפרט ורכבים מתאימים. ללא מחיר וללא סל קניות */
+import PageLayout from '../../layouts/PageLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BatteryGrid from '../../components/BatteryGrid.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import Icon from '../../components/Icon.astro';
+import { site, telHref, whatsappHref } from '../../config/site';
+import {
+  catalog,
+  groups,
+  catalogBrands,
+  batteryName,
+  batteryExplanation,
+  batterySpecs,
+  relatedBatteries,
+} from '../../data/catalog';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return catalog.map((b) => ({ params: { slug: b.slug }, props: { battery: b } }));
+}
+
+const { battery: b } = Astro.props;
+const name = batteryName(b);
+const group = groups[b.group];
+const brand = catalogBrands[b.brand];
+const paras = batteryExplanation(b);
+const specs = batterySpecs(b);
+const related = relatedBatteries(b);
+const url = `/battery/${b.slug}`;
+
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'כל המצברים', url: '/products' },
+  { name, url },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    sku: b.sku,
+    mpn: b.sku,
+    image: new URL(b.image, site.url).href,
+    description: paras[0],
+    brand: { '@type': 'Brand', name: brand.name },
+    url: new URL(url, site.url).href,
+  },
+  breadcrumbSchema(crumbs),
+];
+const waMessage = `היי, אשמח לבדוק התאמה וזמינות של ${name} (מק״ט ${b.sku})`;
+---
+<PageLayout title={`${name} | מק״ט ${b.sku} — התקנה עד הבית`} description={paras[0].slice(0, 155)} image={b.image} jsonLd={jsonLd}>
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site grid gap-10 lg:grid-cols-2">
+      <!-- תמונה -->
+      <div class="lg:sticky lg:top-24 lg:self-start">
+        <div class="grid aspect-square place-items-center rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-100">
+          <img src={b.image} alt={name} width="600" height="600" class="h-full w-full object-contain" />
+        </div>
+      </div>
+
+      <!-- פרטים -->
+      <div>
+        <div class="mb-3 flex flex-wrap gap-2 text-xs font-bold">
+          {group.typeSlug ? (
+            <a href={`/battery-type/${group.typeSlug}`} class="rounded-full bg-brand-50 px-3 py-1 text-brand-800 ring-1 ring-brand-100 hover:bg-brand-100">{group.label}</a>
+          ) : (
+            <span class="rounded-full bg-brand-50 px-3 py-1 text-brand-800 ring-1 ring-brand-100">{group.label}</span>
+          )}
+          {brand.brandSlug ? (
+            <a href={`/brand/${brand.brandSlug}`} class="rounded-full bg-slate-100 px-3 py-1 text-ink-soft hover:bg-slate-200">{brand.name}</a>
+          ) : (
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-ink-soft">{brand.name}</span>
+          )}
+          <span class="rounded-full bg-slate-100 px-3 py-1 text-ink-soft">{b.ah}Ah · 12V</span>
+        </div>
+
+        <h1 class="font-display text-3xl font-extrabold text-ink md:text-4xl">{name}</h1>
+        <p class="mt-1 text-sm text-ink-muted">מק״ט {b.sku}</p>
+
+        <div class="mt-6 grid gap-2 sm:grid-cols-2">
+          <a href={telHref()} class="btn-primary w-full whitespace-nowrap"><Icon name="phone" class="w-5 h-5" />חייגו {site.phone.primaryDisplay}</a>
+          <a href={whatsappHref(waMessage)} target="_blank" rel="noopener" class="btn-whatsapp w-full"><Icon name="whatsapp" class="w-5 h-5" />שאלו בוואטסאפ</a>
+        </div>
+        <p class="mt-2 text-xs text-ink-muted">לא בטוחים שזה המצבר שלכם? שלחו לנו את דגם הרכב והשנתון ונתאים לכם מצבר — עם התקנה עד הבית.</p>
+
+        <div class="prose-he mt-8">
+          <h2>מה זה {name}?</h2>
+          {paras.map((p) => <p>{p}</p>)}
+        </div>
+
+        <h2 class="mt-8 mb-3 text-xl font-extrabold">יתרונות</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {group.highlights.map((h) => (
+            <div class="flex items-start gap-2 rounded-xl bg-slate-50 p-4">
+              <Icon name="check" class="mt-0.5 w-5 h-5 shrink-0 text-green-600" />
+              <span class="text-sm font-medium text-ink-soft">{h}</span>
+            </div>
+          ))}
+        </div>
+
+        <h2 class="mt-8 mb-3 text-xl font-extrabold">מפרט טכני</h2>
+        <div class="overflow-hidden rounded-2xl ring-1 ring-slate-100">
+          <table class="w-full text-sm">
+            <tbody>
+              {specs.map((s, i) => (
+                <tr class={i % 2 ? 'bg-white' : 'bg-slate-50'}>
+                  <th class="w-2/5 px-4 py-3 text-right font-semibold text-ink-soft">{s.label}</th>
+                  <td class="px-4 py-3 text-ink">{s.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {b.popularCars.length > 0 && (
+          <>
+            <h2 class="mt-8 mb-3 text-xl font-extrabold">רכבים נפוצים שהמצבר מתאים להם</h2>
+            <ul class="flex flex-wrap gap-2">
+              {b.popularCars.map((c) => (
+                <li class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-ink-soft ring-1 ring-slate-200">
+                  <Icon name="car" class="w-4 h-4 text-brand-700" />{c}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section bg-slate-50">
+      <div class="container-site">
+        <h2 class="mb-6 text-2xl font-extrabold">מצברים דומים</h2>
+        <BatteryGrid items={related} />
+      </div>
+    </section>
+  )}
+
+  <CtaBanner />
+</PageLayout>

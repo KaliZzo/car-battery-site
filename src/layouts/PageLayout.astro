@@ -1,0 +1,27 @@
+---
+/** פריסת עמוד רגילה — Header + תוכן + Footer + כפתורים צפים */
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingCTAs from '../components/FloatingCTAs.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Array<Record<string, any>>;
+}
+
+const props = Astro.props;
+---
+<BaseLayout {...props}>
+  <a href="#main" class="skip-link">דלג לתוכן הראשי</a>
+  <Header />
+  <main id="main" class="pb-24 md:pb-0">
+    <slot />
+  </main>
+  <Footer />
+  <FloatingCTAs />
+</BaseLayout>

@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --header-h: 76px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display font-bold text-ink;
+    text-wrap: balance;
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  /* טווח גלילה מתחת לכותרת דביקה */
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+
+  /* כיבוד העדפת תנועה מופחתת */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply container mx-auto px-4 lg:px-6;
+  }
+
+  /* קישור דילוג לתוכן — נגישות */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed right-4 top-4 z-[100] rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white shadow-lg;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold leading-none
+           transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3.5 text-base;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent-500 text-white shadow-cta hover:bg-accent-600 hover:shadow-glow
+           motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[.99]
+           focus-visible:ring-accent-400;
+  }
+
+  .btn-secondary {
+    @apply btn bg-white text-brand-900 ring-1 ring-inset ring-brand-100 hover:bg-brand-50 hover:ring-brand-200
+           active:scale-[.99] focus-visible:ring-brand-400;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-brand-200 bg-white text-brand-800 hover:border-brand-400 hover:bg-brand-50
+           focus-visible:ring-brand-400;
+  }
+
+  /* וריאנט על רקע כהה */
+  .btn-ghost-light {
+    @apply btn bg-white/10 text-white ring-1 ring-inset ring-white/25 backdrop-blur
+           hover:bg-white/20 focus-visible:ring-white/70;
+  }
+
+  .btn-whatsapp {
+    @apply btn bg-[#22c15e] text-white shadow-[0_10px_30px_-10px_rgba(34,193,94,0.6)]
+           hover:bg-[#1eae53] motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[.99]
+           focus-visible:ring-[#22c15e];
+  }
+
+  .section {
+    @apply py-16 lg:py-24;
+  }
+
+  /* מקטע רקע כהה פרימיום */
+  .surface-dark {
+    @apply relative overflow-hidden bg-brand-950 text-white;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-accent-600;
+  }
+
+  .eyebrow-light {
+    @apply inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-accent-400;
+  }
+
+  /* תג/צ׳יפ קטן */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white px-3.5 py-1.5
+           text-sm font-semibold text-brand-800 shadow-sm;
+  }
+
+  .chip-light {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5
+           text-sm font-semibold text-white backdrop-blur;
+  }
+
+  .card {
+    @apply rounded-2xl bg-white p-6 shadow-card ring-1 ring-slate-100;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 motion-safe:hover:-translate-y-1 hover:shadow-card-hover hover:ring-brand-100;
+  }
+
+  .prose-he {
+    @apply leading-relaxed text-ink-soft;
+  }
+
+  .prose-he h2 {
+    @apply mt-10 mb-4 text-2xl;
+  }
+
+  .prose-he h3 {
+    @apply mt-8 mb-3 text-xl;
+  }
+
+  .prose-he p {
+    @apply mb-4;
+  }
+
+  .prose-he ul {
+    @apply mb-4 list-disc space-y-2 pr-6;
+  }
+
+  .prose-he ol {
+    @apply mb-4 list-decimal space-y-2 pr-6;
+  }
+
+  .prose-he a {
+    @apply font-semibold text-brand-700 underline decoration-brand-200 underline-offset-2 hover:text-brand-800;
+  }
+
+  .prose-he strong {
+    @apply font-bold text-ink;
+  }
+
+  .prose-he table {
+    @apply my-6 w-full border-collapse text-right;
+  }
+
+  .prose-he th,
+  .prose-he td {
+    @apply border border-slate-200 px-3 py-2;
+  }
+
+  .prose-he th {
+    @apply bg-slate-50 font-bold;
+  }
+}

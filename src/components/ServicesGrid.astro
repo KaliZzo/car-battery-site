@@ -1,0 +1,42 @@
+---
+/** רשת שירותים — כרטיסים ערוכים עם אייקון, נקודות מפתח וקישור */
+import { services } from '../data/services';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  heading?: string;
+  subheading?: string;
+}
+const {
+  heading = 'השירותים שלנו',
+  subheading = 'פתרון מלא לכל מה שקשור למצבר הרכב שלך — בכל מקום ובכל שעה',
+} = Astro.props;
+---
+<section class="section bg-slate-50">
+  <div class="container-site">
+    <div class="mb-12">
+      <SectionHeading eyebrow="מה אנחנו מציעים" title={heading} subtitle={subheading} />
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => (
+        <a
+          href="/services"
+          class="card card-hover group relative flex flex-col overflow-hidden"
+        >
+          <span class="absolute inset-x-0 top-0 h-1 origin-right scale-x-0 bg-gradient-to-l from-accent-400 to-accent-600 transition-transform duration-300 group-hover:scale-x-100"></span>
+          <span class="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-bl from-brand-700 to-brand-900 text-white shadow-sm transition-transform duration-300 motion-safe:group-hover:scale-105">
+            <Icon name={s.icon} class="w-6 h-6" />
+          </span>
+          <h3 class="mb-2 text-lg font-bold text-ink group-hover:text-brand-800">{s.title}</h3>
+          <p class="mb-4 text-sm leading-relaxed text-ink-muted">{s.short}</p>
+          <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-brand-700 group-hover:text-accent-600">
+            פרטים נוספים
+            <Icon name="arrowLeft" class="w-4 h-4 transition-transform motion-safe:group-hover:-translate-x-1" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

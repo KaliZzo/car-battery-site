@@ -1,0 +1,52 @@
+---
+/** באנר קריאה לפעולה — כרטיס נייבי פרימיום עם תמונת מצבר */
+import { site, telHref, whatsappHref } from '../config/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'צריכים מצבר עכשיו?',
+  text = 'התקשרו או שלחו וואטסאפ — טכנאי יוצא אליכם מיד עם המצבר המתאים, מתקין במקום ונותן אחריות מלאה.',
+} = Astro.props;
+---
+<section class="section">
+  <div class="container-site">
+    <div class="relative overflow-hidden rounded-4xl bg-gradient-to-bl from-brand-800 via-brand-900 to-brand-950 text-white shadow-card-hover">
+      <div class="pointer-events-none absolute inset-0 bg-grid-navy [background-size:48px_48px] opacity-40"></div>
+      <div class="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-accent-500/20 blur-3xl"></div>
+
+      <div class="relative grid items-center gap-8 p-8 sm:p-12 lg:grid-cols-[1.4fr_1fr]">
+        <div class="text-center lg:text-right">
+          <span class="chip-light mb-4"><Icon name="bolt" class="w-4 h-4 text-accent-400" />שירות חירום 24/7</span>
+          <h2 class="font-display text-3xl font-extrabold sm:text-4xl">{title}</h2>
+          <p class="mx-auto mt-3 max-w-xl text-white/85 lg:mx-0">{text}</p>
+          <div class="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <a href={telHref()} class="btn-primary btn-lg">
+              <Icon name="phone" class="w-5 h-5" />
+              {site.phone.primaryDisplay}
+            </a>
+            <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp btn-lg">
+              <Icon name="whatsapp" class="w-5 h-5" />
+              וואטסאפ
+            </a>
+          </div>
+        </div>
+
+        <div class="hidden lg:block">
+          <img
+            src="/images/battery-detail.jpg"
+            alt="מצבר רכב חדש באיכות פרימיום מחובר לטרמינל"
+            width="1000"
+            height="666"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/3] w-full rounded-2xl object-cover shadow-glow ring-1 ring-white/10"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

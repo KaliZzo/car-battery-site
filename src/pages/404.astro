@@ -1,0 +1,22 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import { telHref, whatsappHref, site } from '../config/site';
+---
+<PageLayout title="הדף לא נמצא (404)" noindex={true}>
+  <section class="section">
+    <div class="container-site max-w-xl text-center">
+      <div class="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+        <Icon name="battery" class="w-10 h-10" />
+      </div>
+      <h1 class="text-5xl font-extrabold text-brand-900">404</h1>
+      <p class="mt-3 text-xl font-bold">הדף שחיפשתם לא נמצא</p>
+      <p class="mt-2 text-ink-muted">ייתכן שהקישור שגוי או שהדף הוסר. אבל אנחנו עדיין כאן כדי לעזור עם המצבר.</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn-secondary">לעמוד הבית</a>
+        <a href={telHref()} class="btn-primary"><Icon name="phone" class="w-5 h-5" />{site.phone.primaryDisplay}</a>
+        <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp"><Icon name="whatsapp" class="w-5 h-5" />וואטסאפ</a>
+      </div>
+    </div>
+  </section>
+</PageLayout>

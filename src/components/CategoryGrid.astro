@@ -1,0 +1,46 @@
+---
+/** רשת קטגוריות גנרית — כרטיסי קישור עם כותרת, תיאור ומחיר מ-... */
+import Icon from './Icon.astro';
+
+interface Item {
+  href: string;
+  title: string;
+  subtitle?: string;
+  priceFrom?: number;
+  icon?: string;
+}
+interface Props {
+  items: Item[];
+  columns?: 2 | 3 | 4;
+}
+const { items, columns = 3 } = Astro.props;
+const colClass = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }[columns];
+---
+<div class={`grid gap-4 ${colClass}`}>
+  {items.map((it) => (
+    <a
+      href={it.href}
+      class="card card-hover group relative flex items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-3">
+        {it.icon && (
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition-colors group-hover:bg-brand-700 group-hover:text-white">
+            <Icon name={it.icon} class="w-5 h-5" />
+          </span>
+        )}
+        <div>
+          <h3 class="font-bold text-ink group-hover:text-brand-800">{it.title}</h3>
+          {it.subtitle && <p class="text-sm text-ink-muted">{it.subtitle}</p>}
+          {it.priceFrom && (
+            <p class="mt-1 inline-flex items-center gap-1 text-sm font-bold text-accent-600">
+              החל מ-{it.priceFrom} ₪
+            </p>
+          )}
+        </div>
+      </div>
+      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-300 transition-all group-hover:bg-accent-500 group-hover:text-white">
+        <Icon name="arrowLeft" class="w-5 h-5 transition-transform motion-safe:group-hover:-translate-x-0.5" />
+      </span>
+    </a>
+  ))}
+</div>

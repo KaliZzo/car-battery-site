@@ -1,0 +1,99 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import Icon from '../../components/Icon.astro';
+import BatteryGrid from '../../components/BatteryGrid.astro';
+import { batteriesForBrand } from '../../data/catalog';
+import { brands } from '../../data/brands';
+import { generalFaq } from '../../data/faq';
+import { breadcrumbSchema, productSchema, faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return brands.map((b) => ({ params: { slug: b.slug }, props: { brand: b } }));
+}
+
+const { brand } = Astro.props;
+const brandBatteries = batteriesForBrand(brand.slug);
+const url = `/brand/${brand.slug}`;
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'מצברים', url: '/products' },
+  { name: `מצבר ${brand.nameHe}`, url },
+];
+const faqItems = [...brand.faq, ...generalFaq.slice(0, 4)];
+const jsonLd = [
+  productSchema({ name: `מצבר ${brand.nameHe}`, description: brand.tagline, url, priceFrom: brand.priceFrom, brand: brand.name }),
+  breadcrumbSchema(crumbs),
+  faqSchema(faqItems),
+];
+const otherBrands = brands.filter((b) => b.slug !== brand.slug).map((b) => ({
+  href: `/brand/${b.slug}`, title: b.nameHe, subtitle: `${b.name} · ${b.origin}`, priceFrom: b.priceFrom,
+}));
+---
+<PageLayout
+  title={`מצבר ${brand.nameHe} (${brand.name}) | מחיר והתקנה עד הבית`}
+  description={`${brand.intro.slice(0, 150)}`}
+  jsonLd={jsonLd}
+>
+  <PageHeader eyebrow={`מותג · ${brand.origin}`} title={`מצבר ${brand.nameHe}`} subtitle={brand.tagline} />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site grid gap-10 lg:grid-cols-3">
+      <div class="prose-he lg:col-span-2">
+        <p class="text-lg">{brand.intro}</p>
+
+        <h2>למה לבחור מצבר {brand.nameHe}?</h2>
+        <div class="not-prose grid gap-3 sm:grid-cols-2">
+          {brand.highlights.map((h) => (
+            <div class="flex items-start gap-2 rounded-xl bg-slate-50 p-4">
+              <Icon name="check" class="mt-0.5 w-5 h-5 shrink-0 text-green-600" />
+              <span class="text-sm font-medium text-ink-soft">{h}</span>
+            </div>
+          ))}
+        </div>
+
+        <h2>טכנולוגיות זמינות</h2>
+        <div class="not-prose flex flex-wrap gap-2">
+          {brand.technologies.map((t) => (
+            <span class="rounded-full bg-brand-50 px-4 py-1.5 text-sm font-semibold text-brand-800">{t}</span>
+          ))}
+        </div>
+      </div>
+
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <div class="card">
+          <div class="text-sm text-ink-muted">מצברי {brand.nameHe} החל מ-</div>
+          <div class="font-display text-3xl font-extrabold text-brand-800">{brand.priceFrom} ₪</div>
+          <p class="mt-2 text-sm text-ink-muted">כולל הגעה, התקנה ואחריות יצרן. מחיר סופי לפי דגם הרכב.</p>
+          <a href="/contact" class="btn-primary mt-4 w-full">בדקו מחיר לרכב שלכם</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- מצברים מהקטלוג -->
+  {brandBatteries.length > 0 && (
+    <section class="section">
+      <div class="container-site">
+        <h2 class="mb-6 text-2xl font-extrabold">מצברי {brand.nameHe} שלנו ({brandBatteries.length})</h2>
+        <BatteryGrid items={brandBatteries} />
+      </div>
+    </section>
+  )}
+
+  <FaqAccordion items={faqItems} background={true} />
+
+  <section class="pb-16">
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">מותגים נוספים</h2>
+      <CategoryGrid items={otherBrands} columns={4} />
+    </div>
+  </section>
+
+  <CtaBanner />
+</PageLayout>

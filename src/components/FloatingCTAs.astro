@@ -1,0 +1,27 @@
+---
+/** כפתורי פעולה צפים (מובייל) — חיוג + וואטסאפ קבועים בתחתית המסך */
+import { site, telHref, whatsappHref } from '../config/site';
+import Icon from './Icon.astro';
+---
+<div class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-slate-200 bg-white/95 p-2.5 shadow-[0_-8px_24px_-12px_rgba(10,18,40,0.25)] backdrop-blur md:hidden" style="padding-bottom:calc(0.625rem + env(safe-area-inset-bottom))">
+  <a href={telHref()} class="btn-primary flex-1">
+    <Icon name="phone" class="w-5 h-5" />
+    {site.phone.primaryDisplay}
+  </a>
+  <a href={whatsappHref()} target="_blank" rel="noopener" class="btn-whatsapp flex-1">
+    <Icon name="whatsapp" class="w-5 h-5" />
+    וואטסאפ
+  </a>
+</div>
+
+<!-- כפתור וואטסאפ צף בדסקטופ -->
+<a
+  href={whatsappHref()}
+  target="_blank"
+  rel="noopener"
+  class="group fixed bottom-6 left-6 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#22c15e] text-white shadow-[0_12px_30px_-8px_rgba(34,193,94,0.6)] transition-transform motion-safe:hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c15e] focus-visible:ring-offset-2 md:grid"
+  aria-label="שלח הודעת וואטסאפ"
+>
+  <span class="absolute inset-0 rounded-full bg-[#22c15e] opacity-60 motion-safe:animate-ping"></span>
+  <Icon name="whatsapp" class="relative w-7 h-7" />
+</a>

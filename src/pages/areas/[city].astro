@@ -1,0 +1,97 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ServicesGrid from '../../components/ServicesGrid.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import Icon from '../../components/Icon.astro';
+import { cities } from '../../data/cities';
+import { batteryTypes } from '../../data/batteryTypes';
+import { generalFaq } from '../../data/faq';
+import { site } from '../../config/site';
+import { breadcrumbSchema, localBusinessSchema, faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { city: c.slug }, props: { city: c } }));
+}
+
+const { city } = Astro.props;
+const url = `/areas/${city.slug}`;
+const title = `החלפת מצבר ב${city.name}`;
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'אזורי שירות', url: '/' },
+  { name: city.name, url },
+];
+const faqItems = [
+  { q: `כמה מהר אתם מגיעים ל${city.name}?`, a: `אנו נותנים שירות מהיר ב${city.name} והסביבה, כולל ${city.nearby.join(', ')}. ברוב המקרים הטכנאי מגיע תוך דקות ועד כשעה.` },
+  { q: `האם השירות ב${city.name} זמין 24 שעות?`, a: `כן. אנו מספקים שירות חירום והחלפת מצבר ב${city.name} בשעות נרחבות, כולל לילות. התקשרו ונשמח לסייע מיד.` },
+  ...generalFaq.slice(0, 4),
+];
+const jsonLd = [
+  localBusinessSchema({ areaServed: { '@type': 'City', name: city.name } }),
+  breadcrumbSchema(crumbs),
+  faqSchema(faqItems),
+];
+const typeItems = batteryTypes.slice(0, 4).map((t) => ({ href: `/battery-type/${t.slug}`, title: t.shortName, subtitle: t.tagline, icon: 'battery' }));
+const otherCities = cities.filter((c) => c.slug !== city.slug && c.region === city.region).slice(0, 6)
+  .map((c) => ({ href: `/areas/${c.slug}`, title: `מצבר ב${c.name}`, subtitle: c.region, icon: 'mapPin' }));
+---
+<PageLayout
+  title={`${title} עד הבית 24 שעות | ${site.name}`}
+  description={`${title} עד הבית ובמקום, שירות מהיר 24 שעות ב${city.name} והסביבה (${city.nearby.join(', ')}). התקנה מקצועית, אחריות מלאה ומחיר הוגן. חייגו ${site.phone.primaryDisplay}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow={`אזור שירות · ${city.region}`}
+    title={`${title} — עד הבית`}
+    subtitle={`שירות מצברים מהיר ואמין ב${city.name} ובכל הסביבה, 24 שעות ביממה.`}
+  />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4">
+    <div class="container-site prose-he max-w-3xl">
+      <p class="text-lg">
+        תקוע עם מצבר ריק ב{city.name}? אנחנו מגיעים אליכם. שירות <strong>החלפת מצבר עד הבית ב{city.name}</strong>,
+        עם הגעה מהירה לכל חלקי העיר — כולל {city.nearby.join(', ')} — והסביבה. טכנאי מקצועי מגיע עם המצבר המתאים,
+        בודק, מתקין ומקודד במקום, ואתם חוזרים לכביש תוך דקות.
+      </p>
+      <h2>למה תושבי {city.name} בוחרים בנו?</h2>
+      <ul>
+        <li><strong>הגעה מהירה</strong> לכל אזור {city.name} והסביבה</li>
+        <li><strong>שירות 24 שעות</strong> — גם בחירום ובלילה</li>
+        <li><strong>מצברים מקוריים</strong> מהמותגים המובילים עם אחריות יצרן</li>
+        <li><strong>מחיר הוגן ושקוף</strong> — בלי הפתעות</li>
+        <li><strong>התקנה במקום</strong> — בלי גרירה ובלי מוסך</li>
+      </ul>
+      <div class="not-prose my-6 flex flex-wrap gap-3">
+        <a href="/contact" class="btn-primary">קבלו הצעת מחיר ב{city.name}</a>
+        <a href="/services" class="btn-outline">כל השירותים<Icon name="arrowLeft" class="w-4 h-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <ServicesGrid heading={`שירותי המצברים שלנו ב${city.name}`} subheading="הכל במקום אחד — מהיר, מקצועי ובאחריות" />
+
+  <section class="section">
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">סוגי מצברים זמינים ב{city.name}</h2>
+      <CategoryGrid items={typeItems} columns={4} />
+    </div>
+  </section>
+
+  <FaqAccordion items={faqItems} heading={`שאלות נפוצות — מצברים ב${city.name}`} background={true} />
+
+  {otherCities.length > 0 && (
+    <section class="pb-16">
+      <div class="container-site">
+        <h2 class="mb-6 text-2xl font-extrabold">אזורי שירות נוספים ב{city.region}</h2>
+        <CategoryGrid items={otherCities} columns={3} />
+      </div>
+    </section>
+  )}
+
+  <CtaBanner title={`צריכים מצבר ב${city.name} עכשיו?`} />
+</PageLayout>

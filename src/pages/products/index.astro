@@ -1,0 +1,96 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { batteryTypes } from '../../data/batteryTypes';
+import { brands } from '../../data/brands';
+import { amperages } from '../../data/amperages';
+import { vehicles } from '../../data/vehicles';
+import BatteryGrid from '../../components/BatteryGrid.astro';
+import { catalog, groups, groupOrder } from '../../data/catalog';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const crumbs = [
+  { name: 'בית', url: '/' },
+  { name: 'כל המצברים', url: '/products' },
+];
+const jsonLd = [breadcrumbSchema(crumbs)];
+
+const typeItems = batteryTypes.map((t) => ({ href: `/battery-type/${t.slug}`, title: t.shortName, subtitle: t.tagline, priceFrom: t.priceFrom, icon: 'battery' }));
+const brandItems = brands.map((b) => ({ href: `/brand/${b.slug}`, title: b.nameHe, subtitle: `${b.name} · ${b.origin}`, priceFrom: b.priceFrom }));
+const ampItems = amperages.map((a) => ({ href: `/amperage/${a.amp}`, title: `מצבר ${a.amp} אמפר`, subtitle: a.typicalCars }));
+const filterGroups = groupOrder
+  .map((g) => ({ key: g, label: groups[g].label, count: catalog.filter((b) => b.group === g).length }))
+  .filter((g) => g.count > 0);
+const vehicleItems = vehicles.map((v) => ({ href: `/vehicle/${v.slug}`, title: `מצבר ל${v.nameHe}`, subtitle: v.typicalAmp, icon: 'car' }));
+---
+<PageLayout
+  title="כל המצברים | לפי סוג, מותג, אמפר ודגם רכב"
+  description="כל המצברים שלנו במקום אחד — לפי סוג (רגיל, EFB, AGM, פריקה עמוקה, ליתיום), לפי מותג (בוש, ורטה, שנפ), לפי אמפראז׳ ולפי דגם הרכב. התקנה עד הבית עם אחריות."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="קטלוג מצברים"
+    title="מצאו את המצבר המתאים לכם"
+    subtitle="כל המצברים שלנו עם תמונות והסבר מלא — לפי סוג, מותג, אמפראז׳ או דגם הרכב. ואנחנו נתקין אותו עד הבית."
+  />
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section pt-4" id="catalog">
+    <div class="container-site">
+      <h2 class="mb-2 text-2xl font-extrabold">כל המצברים שלנו ({catalog.length})</h2>
+      <p class="mb-5 text-ink-muted">לחצו על מצבר לקבלת הסבר מלא, מפרט טכני ורכבים מתאימים.</p>
+      <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="סינון לפי סוג מצבר">
+        <button type="button" class="catalog-filter" data-filter="all" aria-pressed="true">הכל ({catalog.length})</button>
+        {filterGroups.map((g) => (
+          <button type="button" class="catalog-filter" data-filter={g.key} aria-pressed="false">{g.label} ({g.count})</button>
+        ))}
+      </div>
+      <BatteryGrid items={catalog} filterable />
+    </div>
+  </section>
+
+  <section class="section bg-slate-50 space-y-14">
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">לפי סוג מצבר</h2>
+      <CategoryGrid items={typeItems} columns={4} />
+    </div>
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">לפי מותג</h2>
+      <CategoryGrid items={brandItems} columns={4} />
+    </div>
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">לפי אמפראז׳ (קיבולת)</h2>
+      <CategoryGrid items={ampItems} columns={3} />
+    </div>
+    <div class="container-site">
+      <h2 class="mb-6 text-2xl font-extrabold">לפי דגם רכב</h2>
+      <CategoryGrid items={vehicleItems} columns={4} />
+    </div>
+  </section>
+
+  <CtaBanner />
+</PageLayout>
+
+<style>
+  .catalog-filter {
+    @apply rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-soft ring-1 ring-slate-200 transition-colors hover:bg-brand-50 hover:text-brand-900;
+  }
+  .catalog-filter[aria-pressed='true'] {
+    @apply bg-brand-700 text-white ring-brand-700 hover:bg-brand-800 hover:text-white;
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.catalog-filter'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#catalog .battery-card'));
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards.forEach((c) => (c.hidden = f !== 'all' && c.dataset.group !== f));
+    }),
+  );
+</script>
